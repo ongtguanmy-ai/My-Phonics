@@ -49,7 +49,7 @@ const CLOSE = [['c', 'k'], ['f', 'th'], ['v', 'th'], ['s', 'sh'], ['s', 'z'], ['
 export const close = (a, b) => a === b || CLOSE.some((p) => p.includes(a) && p.includes(b));
 
 // Never shown side by side: a child could fairly call one by the other's name.
-export const TOO_ALIKE = [['ant', 'insect'], ['net', 'nest'], ['pin', 'arrow'], ['mat', 'map'], ['sad', 'dad'],
+export const TOO_ALIKE = [['ant', 'insect'], ['net', 'nest'], ['pin', 'arrow'], ['mat', 'map'], ['sad', 'dad'], ['sad', 'sit'], ['sad', 'nap'], ['dad', 'king'], ['ink', 'jam'],
   ['hen', 'chick'], ['hen', 'duck'], ['chick', 'duck'], ['king', 'queen'], ['bed', 'nap'], ['bed', 'quilt'], ['mat', 'quilt'], ['bus', 'van'], ['car', 'van'], ['bus', 'car'],
   ['worm', 'snake'], ['goat', 'yak'], ['goat', 'zebra'], ['yak', 'zebra'], ['house', 'igloo'], ['house', 'tent'], ['net', 'web'], ['fox', 'dog'], ['fox', 'cat'], ['cup', 'jug'],
   ['pen', 'pin'], ['six', 'three'], ['jet', 'rocket'], ['moth', 'insect'], ['moth', 'ant'], ['tap', 'sink'], ['sock', 'shoe'], ['jam', 'tin'], ['orange', 'ball'], ['ship', 'jet'], ['umbrella', 'tent']];
@@ -70,7 +70,7 @@ export const STICKERS = [...new Set([...LETTERS.flatMap(wordsFor), ...BLENDS, ..
 export const SHOP = [
   { id: 'scarf', cost: 2, name: 'Scarf' },
   { id: 'hat', cost: 3, name: 'Bobble hat' },
-  { id: 'boots', cost: 4, name: 'Wellies' },
+  { id: 'boots', cost: 4, name: 'Snow boots' },
   { id: 'crown', cost: 5, name: 'Flower crown' },
   { id: 'blanket', cost: 6, name: 'Star blanket' },
 ];

@@ -4,7 +4,7 @@ Run after any change:  python3 tools/build.py"""
 import hashlib, json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 files = ['index.html', 'style.css', 'manifest.webmanifest'] + sorted(
-    str(p.relative_to(root)) for d, pat in (('js', '*.js'), ('fonts', '*.woff2'), ('icons', '*.png'), ('pictures', '*.webp'), ('audio', '**/*.mp3')) for p in (root / d).glob(pat))
+    str(p.relative_to(root)) for d, pat in (('js', '*.js'), ('fonts', '*.woff2'), ('icons', '*.png'), ('pictures', '**/*.webp'), ('audio', '**/*.mp3')) for p in (root / d).glob(pat))
 stamp = hashlib.sha256(b''.join((root / f).read_bytes() for f in files)).hexdigest()[:12]
 (root / 'sw.js').write_text("""// Made by tools/build.py. Keeps every file on the device so the game runs without internet.
 const CACHE = 'snow-garden-%s';

@@ -5,6 +5,7 @@ python3 tools/pictures.py FOLDER   (the green-screen paintings, named as in PAIN
 Cuts out the green, and keeps only the mouth from each talking picture, so it can be laid over the first one.
 """
 import pathlib, sys
+from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageFilter
 src = pathlib.Path(sys.argv[1])
@@ -24,7 +25,7 @@ def cut(path):
     alpha = 1 - np.clip((g - other - .06) / .74, 0, 1)
     # Take the green out of soft edges, then undo the mixing so hair keeps its own colour.
     a = np.maximum(alpha, .02)[..., None]
-    rgb = np.clip((x - (1 - alpha[..., None]) * np.array([0, 1, 0])) / a, 0, 1)
+    rgb = np.clip((x - (1 - alpha[..., None]) * np.array([0, 1, 0], np.float32)) / a, 0, 1)
     rgb[..., 1] = np.minimum(rgb[..., 1], np.maximum(rgb[..., 0], rgb[..., 2]) * 1.0)
     alpha[alpha < .06] = 0
     return np.dstack([rgb, alpha])
@@ -48,3 +49,53 @@ for name, (shut, opened, (l, t, r, b)) in PAINTED.items():
 for name, file, width in (('wide', '4.jpg', 1800), ('tall', '5.jpg', 1125)):
     im = Image.open(src / file).convert('RGB')
     im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(out / f'{name}.webp', quality=82, method=6)
+
+# The word pictures: nine to a sheet, left to right and top to bottom.
+SHEETS = {
+    '22.jpg': 'mouse dog duck pig goat cat fox hen lion', '21.jpg': 'elephant yak zebra chick fish octopus worm ant moth',
+    '20.jpg': 'king queen dad sad sit nap thumb bed quilt', '19.jpg': 'car bus van jet ship rocket kite ball yoyo',
+    '18.jpg': 'cup jug jam pan spoon tin cheese chips egg', '17.jpg': 'house gate sink tap clock fan box bag log',
+    '16.jpg': 'sock shoe hat underpants umbrella ring key zip pin', '15.jpg': 'sun moon volcano igloo tent nest net web shell',
+    '14.jpg': 'pen ink envelope map mat soap nut arrow', '13.jpg': 'snake dinosaur frog insect leaf apple orange rainbow mountain',
+}
+WORD = 400
+(out / 'words').mkdir(exist_ok=True)
+
+def cut_pink(path):
+    x = np.asarray(Image.open(path).convert('RGB')).astype(np.float32) / 255
+    alpha = 1 - np.clip((np.minimum(x[..., 0], x[..., 2]) - x[..., 1] - .06) / .74, 0, 1)
+    rgb = np.clip((x - (1 - alpha[..., None]) * np.array([1, 0, 1], np.float32)) / np.maximum(alpha, .02)[..., None], 0, 1)
+    spill = np.maximum(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0)
+    rgb[..., 0] -= spill
+    rgb[..., 2] -= spill
+    alpha[alpha < .06] = 0
+    return np.dstack([rgb, alpha])
+
+def trim(a, least=.25):
+    ys, xs = np.where(a[..., 3] > least)
+    return a[max(ys.min() - 5, 0):ys.max() + 6, max(xs.min() - 5, 0):xs.max() + 6]
+
+def scaled(a, size):
+    # Resize with the colour weighted by how solid it is, so no dark or green rim appears.
+    a = a.copy()
+    a[..., :3] *= a[..., 3:]
+    layers = [np.asarray(Image.fromarray(a[..., i]).resize(size, Image.LANCZOS)) for i in range(4)]
+    r = np.dstack(layers)
+    r[..., :3] /= np.maximum(r[..., 3:], .004)
+    return np.clip(r, 0, 1)
+
+def words_from(file):
+    sheet = (cut_pink if file == '13.jpg' else cut)(src / file)
+    step = sheet.shape[0] / 3
+    for i, w in enumerate(SHEETS[file].split()):
+        y, x = round(i // 3 * step), round(i % 3 * step)
+        a = trim(sheet[y:y + round(step), x:x + round(step)])
+        k = (WORD - 8) / max(a.shape[:2])
+        a = scaled(a, (round(a.shape[1] * k), round(a.shape[0] * k)))
+        square = np.zeros((WORD, WORD, 4), np.float32)
+        t, l = (WORD - a.shape[0]) // 2, (WORD - a.shape[1]) // 2
+        square[t:t + a.shape[0], l:l + a.shape[1]] = a
+        picture(square).save(out / 'words' / f'{w}.webp', quality=82, method=6)
+
+with Pool(4) as pool:
+    pool.map(words_from, SHEETS)

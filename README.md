@@ -23,9 +23,10 @@ There is nothing to install.
 - `npm test` checks the lesson planning
 - `npm run build` updates the offline file list. Run it after any change
 - `python3 tools/cut.py` cuts the voice recordings in `raw/` into `audio/` (needs ffmpeg and numpy)
-- `python3 tools/pictures.py FOLDER` cuts the painted characters off their green background into `pictures/` (needs numpy and Pillow). The paintings were made with Gemini
+- `python3 tools/pictures.py FOLDER` cuts the painted characters and word pictures off their plain backgrounds into `pictures/` (needs numpy and Pillow). The paintings were made with Gemini
+- `python3 tools/wear.py SHEET.jpg` fits the painted clothes to Pip
 - `node tools/icons.cjs` redraws the home-screen icons (needs Playwright)
 
-To add a sound: add it to `js/words.js`, its strokes and pictures to `js/art.js`, a listening tip to `js/app.js`, and its recordings to `tools/cut.py`. The tests say if a clip is missing.
+To add a sound: add it to `js/words.js`, its strokes to `js/art.js`, its pictures to `pictures/words`, a listening tip to `js/app.js`, and its recordings to `tools/cut.py`. The tests say if a clip is missing.
 
 The font is Andika, under the licence in `fonts/`.

@@ -114,7 +114,11 @@ test('x, ng and nk are listened for at the end of words', () => {
 });
 test('every sound has strokes to trace, and every word has a picture', () => {
   for (const l of W.LETTERS) assert.ok(strokes(l).length && !strokes(l).join().includes('NaN'), l);
-  for (const w of W.STICKERS) assert.ok(!picture(w).includes('undefined'), w);
+  for (const w of W.STICKERS) {
+    const file = picture(w).match(/href="([^"]+)"/)?.[1];
+    assert.ok(file ? fs.existsSync(file) : ['three', 'six'].includes(w), w);
+  }
+  for (const { id } of W.SHOP) for (const f of [id, `on-${id}`]) assert.ok(fs.existsSync(`pictures/wear/${f}.webp`), f);
 });
 test('an old save carries on with the next sounds', () => {
   const s = V.newState(); s.checked = true; s.visit = 9; s.stars = 27; s.album = { sun: 2 };

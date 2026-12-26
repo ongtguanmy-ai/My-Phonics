@@ -119,6 +119,10 @@ async function play() {
   V.startVisit(S);
   save();
   A.preload([...LETTERS.map(sound), ...['yes', 'thatsit', 'goodlistening', 'again', 'learn', 'two', 'rub', 'yousay'].map(tell)]);
+  for (const w of new Set(JSON.stringify(S.plan).match(/\w+/g))) if (STICKERS.includes(w)) {
+    const file = picture(w).match(/href="([^"]+)"/)?.[1]; // numbers have none
+    if (file) new Image().src = file;
+  }
   try {
     if (!greeted) {
       greeted = true;
