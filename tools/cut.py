@@ -3,7 +3,7 @@
 
 Run from the repo root:  python3 tools/cut.py
 Every recording is a list with long pauses, so the gaps say where to cut.
-lines1 has pauses inside its lines too, so its cut points are written down.
+lines1 and lines3 have pauses inside their lines too, so their cut points are written down.
 """
 import os, shutil, subprocess
 import numpy as np
@@ -12,8 +12,13 @@ SR = 44100
 WORDS1 = 'sun sock soap ant apple arrow tap tent tin pig pan pin igloo insect ink net nest nut'.split()
 WORDS2 = 'nap sit cat hat dog frog van moon spoon clock pip nat tip'.split()
 WORDS3 = 'mountain mouse duck dinosaur snake mat sad dad map'.split()
+WORDS4 = 'goat gate octopus orange cup car king key kite umbrella underpants ball bus bed box fish fox fan'.split()
+WORDS5 = 'egg elephant envelope leaf lion log hen house ring rocket rainbow jam jug jet volcano yoyo yak web'.split()
+WORDS6 = 'worm zebra zip ship shoe shell thumb three cheese chick chips queen quilt six sink bag pen moth'.split()
 LINES1 = 'welcome back check learn rub yousay feed catch ear rhyme'.split()
 LINES1_CUTS = [8.4, 12.5, 19.3, 22.2, 25.7, 28.3, 34.5, 38.4, 45.05]
+LINES3 = 'ends two build built'.split()
+LINES3_CUTS = [6.7, 12.6, 17.1]
 LINES2 = 'push make yes thatsit goodlistening workedout again sticker bloom bye wear more lovely another thanks'.split()
 # Best take first. (recording, position in it). Picked by measuring how voiced each one is:
 # a pure s, t or p has no voice in it at all, so any "uh" on the end shows up.
@@ -26,7 +31,33 @@ SOUNDS = {
     'p': [('ph1', 3), ('ph3', 3), ('ph1', 9), ('ph2', 3)],
     'i': [('ph3', 4), ('ph1', 4), ('ph2', 4), ('ph1', 10)],
     'n': [('ph1', 5), ('ph2', 5), ('ph3', 5), ('ph1', 11)],
+    'g': [('g2', 8), ('g1', 0), ('g3', 8), ('g2', 0)],
+    'o': [('g1', 1), ('g1', 9), ('g3', 1), ('g2', 9)],
+    'c': [('g1', 2), ('g2', 2), ('g3', 2), ('g1', 10)],
+    'k': [('g2', 10), ('g3', 10), ('g1', 10), ('g2', 2)],
+    'u': [('g1', 3), ('g1', 11), ('g3', 3), ('g2', 11)],
+    'b': [('g3', 4), ('g1', 4), ('g2', 4), ('g1', 12)],
+    'f': [('g2', 13), ('g2', 5), ('g1', 5), ('g3', 5)],
+    'e': [('g1', 6), ('g2', 6), ('g3', 6), ('g1', 14)],
+    'l': [('g2', 7), ('g1', 7), ('g3', 7), ('g1', 15)],
+    'h': [('h1', 0), ('h3', 0), ('h1', 7), ('h2', 0)],
+    'r': [('h1', 1), ('h2', 1), ('h3', 1), ('h2', 8)],
+    # Only two takes of j and three of th had no "uh" on the end, so those repeat.
+    'j': [('h1', 2), ('h1', 9), ('h1', 2), ('h1', 9)],
+    'v': [('h3', 10), ('h1', 3), ('h2', 3), ('h3', 3)],
+    'y': [('h1', 4), ('h1', 11), ('h2', 11), ('h3', 4)],
+    'w': [('h3', 5), ('h3', 12), ('h1', 12), ('h1', 5)],
+    'z': [('h1', 6), ('h2', 6), ('h3', 6), ('h1', 13)],
+    'x': [('x1', 0), ('x1', 7), ('x3', 0), ('x3', 7)],
+    'sh': [('x1', 1), ('x3', 1), ('x3', 8), ('x1', 8)],
+    'th': [('x2', 2), ('x2', 10), ('x2', 3), ('x2', 2)],
+    'ch': [('x1', 3), ('x1', 10), ('x3', 3), ('x3', 10)],
+    'qu': [('x1', 4), ('x1', 11), ('x3', 4), ('x3', 11)],
+    'ng': [('x3', 5), ('x1', 5), ('x3', 12), ('x1', 12)],
+    'nk': [('x3', 6), ('x1', 6), ('x3', 13), ('x1', 13)],
 }
+# How many pieces each sound recording should fall into. x2 has one th too many.
+PIECES = {'md': 6, 'ph': 12, 'g': 16, 'h': 14, 'x': 14, 'x2': 15}
 
 def load(name):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'raw/{name}.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
@@ -74,18 +105,22 @@ for folder in ('word', 'line', 'sound'):
 by_gaps('words1', WORDS1, 'word')
 by_gaps('words2', WORDS2, 'word')
 by_gaps('words3', WORDS3, 'word')
+by_gaps('words4', WORDS4, 'word')
+by_gaps('words5', WORDS5, 'word')
+by_gaps('words6', WORDS6, 'word')
 by_gaps('lines2', LINES2, 'line')
-x = load('lines1')
-edges = [0] + [int(t * SR) for t in LINES1_CUTS] + [len(x)]
-for label, a, b in zip(LINES1, edges, edges[1:]):
-    inside = pieces(x[a:b])
-    save(x, a + inside[0][0], a + inside[-1][1], f'audio/line/{label}.mp3')
+for name, labels, cuts in (('lines1', LINES1, LINES1_CUTS), ('lines3', LINES3, LINES3_CUTS)):
+    x = load(name)
+    edges = [0] + [int(t * SR) for t in cuts] + [len(x)]
+    for label, a, b in zip(labels, edges, edges[1:]):
+        inside = pieces(x[a:b])
+        save(x, a + inside[0][0], a + inside[-1][1], f'audio/line/{label}.mp3')
 takes = {}
 for letter, picks in SOUNDS.items():
     for n, (rec, at) in enumerate(picks, 1):
         if rec not in takes:
             x = load(rec); takes[rec] = (x, pieces(x))
-            assert len(takes[rec][1]) == (6 if rec in ('md1', 'md2') else 12), rec
+            assert len(takes[rec][1]) == PIECES.get(rec, PIECES.get(rec[:-1])), rec
         x, p = takes[rec]
         save(x, *p[at], f'audio/sound/{letter}{n}.mp3', loud=-18)
 print(sum(len(f) for _, _, f in os.walk('audio')), 'clips')

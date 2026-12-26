@@ -2,13 +2,13 @@
 
 A phonics game for a 4 year old getting ready for Reception. A garden is buried in snow, and every letter sound she learns wakes up a patch of it.
 
-It follows the Read Write Inc. Phonics order, so it matches school. This first version covers **m a s d t i n p**. It is not an official Read Write Inc. product.
+It follows the Read Write Inc. Phonics order, so it matches school. It covers all of Set 1: **m a s d t i n p g o c k u b f e l h r j v y w z x sh th ch qu ng nk**. Sets 2 and 3, red words and sentences are not in it yet. It is not an official Read Write Inc. product.
 
 ## A visit
 
 1. The first time only: a listening check, to skip what she already knows.
 2. Up to two new sounds. She hears the sound, rubs the snow off the letter, then says it.
-3. Games: feed Nat things that start with the sound, catch the right snowball, work out Tip's slow talking, find the rhyme, push the sledge to blend a word. Blending starts after m a s d t.
+3. Games: feed Nat things that start (or end) with the sound, catch the right snowball, work out Tip's slow talking, find the rhyme, push the sledge to blend a word, build a word she hears. Blending starts after m a s d t, and words with four sounds wait until she has met 20.
 4. She picks a sticker, gets three stars, and the garden blooms.
 
 Missed sounds come back next visit. Known ones come back after longer and longer gaps. Nothing is ever taken away.

@@ -1,8 +1,8 @@
 // The screens and games.
 import * as A from './audio.js';
 import * as V from './visit.js';
-import { LETTERS, STARTS, TAKES, STICKERS, SHOP } from './words.js';
-import { picture, wearable, pip, nat, tip, star, icon, sledge, backdrop, bed, flower, STROKES } from './art.js';
+import { LETTERS, FIRST_CHECK, PATCH, STARTS, wordsFor, soundsIn, TAKES, STICKERS, SHOP } from './words.js';
+import { picture, wearable, pip, nat, tip, star, icon, sledge, backdrop, bed, flower, strokes } from './art.js';
 import { recordings, saveRecording, record, canRecord } from './record.js';
 
 const app = document.querySelector('#app');
@@ -59,6 +59,7 @@ function show(html, cls = '') {
 const here = (n) => { if (n !== screenNo) throw GONE; };
 const button = (cls, label, inside, more = '') => `<button class="${cls}" aria-label="${label}" ${more}>${inside}</button>`;
 const bar = () => `<div class="bar">${button('round home', 'Back to the garden', icon.home)}<div class="trail">${S.plan.map((_, i) => `<i class="${i < S.step ? 'done' : ''}"></i>`).join('')}</div>${button('round again', 'Hear it again', icon.ear)}</div>`;
+const snowball = (l) => button(`ball ${l.length > 1 ? 'two' : ''}`, l, `<span>${l}</span>`, `data-id="${l}"`);
 const choice = (w) => button('choice', w, picture(w), `data-id="${w}"`);
 
 function puffs(el, n = 9) {
@@ -75,13 +76,18 @@ function puffs(el, n = 9) {
 const glad = () => $$('.who').forEach((w) => { w.classList.remove('glad'); void w.getBoundingClientRect(); w.classList.add('glad'); });
 
 // ---- the garden ----
-function garden(fresh = []) {
+// The beds are in patches of eight. It opens at the patch where the next sound is waiting.
+const PATCHES = Math.ceil(LETTERS.length / PATCH);
+function garden(fresh = [], at = null) {
+  const next = LETTERS.findIndex((l) => !S.seen[l]);
+  const patch = at ?? Math.floor((fresh.length ? LETTERS.indexOf(fresh[0]) : next < 0 ? LETTERS.length - 1 : next) / PATCH);
+  const beds = LETTERS.slice(patch * PATCH, (patch + 1) * PATCH);
   const n = show(`<h1 class="title">The Snow Garden</h1>
     ${button('grown', 'Grown-ups: press and hold', 'Grown-ups: hold')}
     <div class="host"><button aria-label="Pip the unicorn" class="hello">${pip(S.wear)}</button></div>
-    <div class="beds">${LETTERS.map((l) => `<button data-l="${l}" class="${fresh.includes(l) ? 'new' : ''}" aria-label="${S.seen[l] ? `The sound ${l}` : 'A bed under the snow'}">${bed(l, !!S.seen[l])}</button>`).join('')}</div>
+    <div class="beds">${beds.map((l) => `<button data-l="${l}" class="${fresh.includes(l) ? 'new' : ''}" aria-label="${S.seen[l] ? `The sound ${l}` : 'A bed under the snow'}">${bed(l, !!S.seen[l])}</button>`).join('')}</div>
     <div class="foot"><div class="side">${button('round tally album-b', `Sticker book, ${Object.keys(S.album).length} stickers`, `${icon.book}<b>${Object.keys(S.album).length}</b>`)}</div>
-    ${button('go', 'Play', icon.play)}
+    <div class="mid">${button('round step', 'The patch before', icon.left, patch ? 'data-to="-1"' : 'disabled')}${button('go', 'Play', icon.play)}${button('round step', 'The next patch', icon.right, patch < PATCHES - 1 ? 'data-to="1"' : 'disabled')}</div>
     <div class="side">${button('round tally dress-b', `Dress Pip, ${V.purse(S)} stars`, `${wearable('scarf')}<b>${V.purse(S)}</b>`)}</div></div>`, 'garden');
   $('.go').onclick = () => { A.unlock(); A.tick(); play(); };
   $('.hello').onclick = () => { A.unlock(); A.tick(); glad(); say(word('pip')); };
@@ -91,6 +97,7 @@ function garden(fresh = []) {
     A.unlock();
     if (S.seen[b.dataset.l]) { A.tick(); say(sound(b.dataset.l)); } else { A.soft(); puffs(b, 6); }
   });
+  $$('.step').forEach((b) => b.onclick = () => { A.unlock(); A.tick(); garden([], patch + +b.dataset.to); });
   holdFor($('.grown'), adults);
   return n;
 }
@@ -111,7 +118,7 @@ async function play() {
   const first = S.visit === 0;
   V.startVisit(S);
   save();
-  A.preload([...LETTERS.map(sound), ...['yes', 'thatsit', 'goodlistening', 'again', 'learn', 'rub', 'yousay'].map(tell)]);
+  A.preload([...LETTERS.map(sound), ...['yes', 'thatsit', 'goodlistening', 'again', 'learn', 'two', 'rub', 'yousay'].map(tell)]);
   try {
     if (!greeted) {
       greeted = true;
@@ -177,10 +184,10 @@ const GAMES = {
   async check() {
     const right = [];
     let misses = 0, first = true;
-    const queue = V.shuffle(LETTERS).map((l) => [l, 1]);
+    const queue = V.shuffle(FIRST_CHECK).map((l) => [l, 1]);
     while (queue.length && misses < 3) {
       const [l, go] = queue.shift();
-      const n = show(`${bar()}<div class="top"><button class="face" aria-label="Pip">${pip(S.wear)}</button></div><div class="row">${V.popRound(l, LETTERS, Math.random).from.map((x) => button('ball', x, x, `data-id="${x}"`)).join('')}</div>`, 'game');
+      const n = show(`${bar()}<div class="top"><button class="face" aria-label="Pip">${pip(S.wear)}</button></div><div class="row">${V.popRound(l, FIRST_CHECK, Math.random).from.map(snowball).join('')}</div>`, 'game');
       const intro = first ? [tell('check'), 200] : [];
       first = false;
       const prompt = (lead = []) => say(...lead, sound(l), 700, sound(l));
@@ -202,14 +209,14 @@ const GAMES = {
 
   // Hear the sound, melt the snow off the letter, say it.
   async meet({ id }) {
-    const w = STARTS[id][0];
-    const n = show(`${bar()}<div class="field"><svg class="patch" viewBox="0 20 300 300" role="img" aria-label="The letter ${id} under the snow">
-      <path class="drift" style="fill:var(--snow)" d="M18 296q-22-60 6-104-16-60 26-90 8-66 76-62 62-24 104 14 58 12 52 74 26 52 4 96 14 60-34 74-120 22-234-2z"/>
-      ${STROKES[id].map((d) => `<path class="dent" d="${d}"/>`).join('')}${STROKES[id].map((d) => `<path class="edge" d="${d}"/>`).join('')}${STROKES[id].map((d) => `<path class="turf" d="${d}"/>`).join('')}<g class="buds"></g><circle class="guide wait" r="17"/></svg>
+    const w = wordsFor(id)[0], parts = strokes(id), wide = id.length > 1 ? 460 : 300;
+    const n = show(`${bar()}<div class="field"><svg class="patch" style="aspect-ratio:${wide}/300" viewBox="0 20 ${wide} 300" role="img" aria-label="The letter ${id} under the snow">
+      <path class="drift" transform="scale(${wide / 300} 1)" vector-effect="non-scaling-stroke" style="fill:var(--snow)" d="M18 296q-22-60 6-104-16-60 26-90 8-66 76-62 62-24 104 14 58 12 52 74 26 52 4 96 14 60-34 74-120 22-234-2z"/>
+      ${parts.map((d) => `<path class="dent" d="${d}"/>`).join('')}${parts.map((d) => `<path class="edge" d="${d}"/>`).join('')}${parts.map((d) => `<path class="turf" d="${d}"/>`).join('')}<g class="buds"></g><circle class="guide wait" r="17"/></svg>
       <button class="helper face" aria-label="Pip">${pip(S.wear)}</button></div>`, 'game melt');
     const prompt = () => say(sound(id), 500, sound(id));
     wire(prompt);
-    const heard = say(tell('learn'), 200, sound(id), 600, sound(id), 400, tell('rub'));
+    const heard = say(tell('learn'), 200, sound(id), 600, ...id.length > 1 ? [tell('two'), 250] : [], sound(id), 400, tell('rub'));
     await melt(n, id);
     await Promise.race([heard, wait(0)]);
     $('.patch').classList.add('done');
@@ -224,14 +231,15 @@ const GAMES = {
   },
 
   async feed({ rounds }) {
-    let intro = [tell('feed'), 200];
+    let asked = '';
     for (const r of rounds) {
+      const line = STARTS[r.say] ? 'feed' : 'ends', intro = line === asked ? [] : [tell(line), 200];
+      asked = line;
       const n = show(`${bar()}<div class="top"><button class="face" aria-label="Nat the bunny">${nat()}</button></div><div class="row">${r.from.map(choice).join('')}</div>`, 'game');
       const els = $$('.choice');
       const prompt = (lead = []) => say(...lead, sound(r.say), 450, sound(r.say), 400, ...names(els), 150, sound(r.say));
       wire(() => prompt());
       prompt(intro);
-      intro = [];
       const right = await ask(n, { els, right: r.id, prompt: () => say(sound(r.say), 500, sound(r.say)), onTap: (id) => [word(id)], onRight: async (el) => {
         const a = el.getBoundingClientRect(), b = $('.nat .mouth').getBoundingClientRect();
         el.style.setProperty('--dx', `${b.x + b.width / 2 - a.x - a.width / 2}px`);
@@ -248,7 +256,7 @@ const GAMES = {
   async pop({ rounds }) {
     let intro = [tell('catch'), 200];
     for (const r of rounds) {
-      const n = show(`${bar()}<div class="top"><button class="face" aria-label="Pip">${pip(S.wear)}</button></div><div class="row">${r.from.map((x) => button('ball', x, x, `data-id="${x}"`)).join('')}</div>`, 'game');
+      const n = show(`${bar()}<div class="top"><button class="face" aria-label="Pip">${pip(S.wear)}</button></div><div class="row">${r.from.map(snowball).join('')}</div>`, 'game');
       const prompt = (lead = []) => say(...lead, sound(r.id), 700, sound(r.id));
       wire(() => prompt());
       prompt(intro);
@@ -266,10 +274,10 @@ const GAMES = {
   async ear({ rounds }) {
     let intro = [tell('ear'), 300];
     for (const r of rounds) {
-      const n = show(`${bar()}<div class="top"><button class="face" aria-label="Tip the puppy">${tip()}</button><div class="prints"><i></i><i></i><i></i></div></div><div class="row">${r.from.map(choice).join('')}</div>`, 'game');
+      const n = show(`${bar()}<div class="top"><button class="face" aria-label="Tip the puppy">${tip()}</button><div class="prints">${soundsIn(r.id).map(() => '<i></i>').join('')}</div></div><div class="row">${r.from.map(choice).join('')}</div>`, 'game');
       const els = $$('.choice'), dots = $$('.prints i');
       const light = (k) => () => dots.forEach((d, i) => d.classList.toggle('on', i === k));
-      const slowly = () => [...r.id].flatMap((l, k) => [light(k), sound(l), 260]).concat(light(-1));
+      const slowly = () => soundsIn(r.id).flatMap((l, k) => [light(k), sound(l), 260]).concat(light(-1));
       const prompt = () => say(...slowly());
       wire(prompt);
       say(...names(els), 200, ...intro, ...slowly(), 700, ...slowly());
@@ -298,18 +306,53 @@ const GAMES = {
     }
   },
 
+  // She hears a word, then taps its sounds in order. A little help comes after a miss.
+  async build({ rounds }) {
+    let intro = [tell('build'), 300];
+    for (const r of rounds) {
+      const parts = soundsIn(r.id);
+      const n = show(`${bar()}<div class="top"><button class="board" aria-label="${r.id}">${picture(r.id)}</button><div class="gaps">${parts.map(() => '<i></i>').join('')}</div></div><div class="row tiles">${r.from.map(snowball).join('')}</div>`, 'game building');
+      const gaps = $$('.gaps i');
+      let at = 0;
+      const light = (k) => () => gaps.forEach((g, i) => g.classList.toggle('on', i === k));
+      const slowly = () => parts.flatMap((l, k) => [light(k), sound(l), 220]).concat(() => light(at)());
+      const help = () => say(word(r.id), 400, ...slowly());
+      wire(help);
+      $('.board').onclick = () => { A.tick(); say(word(r.id)); };
+      light(0)();
+      say(...intro, word(r.id), 700, word(r.id));
+      intro = [];
+      for (; at < parts.length; at++) {
+        const l = parts[at];
+        light(at)();
+        await ask(n, { els: $$('.ball:not(.used)'), right: l, prompt: help, onTap: (id) => [sound(id)], onRight: async (el) => {
+          gaps[at].textContent = l;
+          gaps[at].classList.add('full');
+          // A sound that comes again later in the word keeps its snowball.
+          if (!parts.slice(at + 1).includes(l)) el.classList.add('used');
+          await say(sound(l), 120);
+        } });
+      }
+      light(-1)();
+      puffs($('.gaps'), 14); glad();
+      await say(200, ...parts.flatMap((l, k) => [light(k), sound(l), 60]), light(-1), word(r.id), 250, tell('built'), 200);
+      here(n);
+    }
+  },
+
   // Push the sledge past the letters, then find the word they made.
   async push({ rounds }) {
     let intro = [tell('push'), 200];
     for (const r of rounds) {
-      const n = show(`${bar()}<div class="top"><div class="run">${[...r.id].map((l) => `<span>${l}</span>`).join('')}<div class="track"><div class="sled wait" role="slider" tabindex="0" aria-label="Sledge" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">${sledge()}</div></div></div></div><div class="row later">${r.from.map(choice).join('')}</div>`, 'game pushing');
+      const parts = soundsIn(r.id);
+      const n = show(`${bar()}<div class="top"><div class="run" style="--n:${parts.length}">${parts.map((l) => `<span>${l}</span>`).join('')}<div class="track"><div class="sled wait" role="slider" tabindex="0" aria-label="Sledge" aria-valuemin="0" aria-valuemax="${parts.length}" aria-valuenow="0">${sledge()}</div></div></div></div><div class="row later">${r.from.map(choice).join('')}</div>`, 'game pushing');
       const letters = $$('.run span');
-      const all = () => [...r.id].flatMap((l, k) => [() => letters.forEach((s, i) => s.classList.toggle('on', i === k)), sound(l), 60]).concat(() => letters.forEach((s) => s.classList.add('on')));
+      const all = () => soundsIn(r.id).flatMap((l, k) => [() => letters.forEach((s, i) => s.classList.toggle('on', i === k)), sound(l), 60]).concat(() => letters.forEach((s) => s.classList.add('on')));
       wire(() => say(...all()));
-      letters.forEach((s, k) => { s.onclick = () => { A.tick(); say(sound(r.id[k])); }; });
+      letters.forEach((s, k) => { s.onclick = () => { A.tick(); say(sound(parts[k])); }; });
       say(...intro);
       intro = [];
-      await slide(n, r.id, letters);
+      await slide(n, parts, letters);
       const els = $$('.choice');
       $('.row').classList.remove('later');
       say(150, ...all(), 200, tell('make'), 200, ...names(els));
@@ -395,7 +438,8 @@ function melt(n, id) {
   });
 }
 
-function slide(n, w, letters) {
+function slide(n, parts, letters) {
+  const many = parts.length;
   return new Promise((resolve, reject) => {
     const sled = $('.sled'), track = $('.track'), run = $('.run');
     let from = null, x = 0, passed = 0;
@@ -403,17 +447,17 @@ function slide(n, w, letters) {
     const set = (to) => {
       const end = track.clientWidth - sled.clientWidth;
       // One letter at a time: a fast swipe still visits each sound.
-      const stop = passed < 2 ? (track.clientWidth / 3) * (passed + 1) : end;
+      const stop = passed < many - 1 ? (track.clientWidth / many) * (passed + 1) : end;
       x = Math.max(0, Math.min(to, stop, end));
       sled.style.left = `${x}px`;
       const nose = x + sled.clientWidth;
-      if (passed < 3 && nose >= track.clientWidth * [.12, .5, .84][passed] && (passed > 0 || x > 6)) {
+      if (passed < many && nose >= track.clientWidth * (passed ? (passed + .5) / many : .12) && (passed > 0 || x > 6)) {
         letters[passed].classList.add('on');
-        say(sound(w[passed]));
+        say(sound(parts[passed]));
         passed++;
         sled.setAttribute('aria-valuenow', passed);
       }
-      if (passed === 3 && x >= end - 8) {
+      if (passed === many && x >= end - 8) {
         clearInterval(left);
         run.onpointerdown = run.onpointermove = sled.onkeydown = null;
         setTimeout(resolve, 650);
@@ -429,7 +473,7 @@ function slide(n, w, letters) {
       from = ev.clientX - x;
     };
     run.onpointermove = (ev) => { if (from !== null) set(ev.clientX - from); };
-    run.onpointerup = run.onpointercancel = () => { from = null; if (passed < 3) sled.classList.add('wait'); };
+    run.onpointerup = run.onpointercancel = () => { from = null; if (passed < many) sled.classList.add('wait'); };
     sled.onkeydown = (ev) => { if (ev.key === 'ArrowRight') { sled.classList.remove('wait'); set(x + 60); } };
   });
 }
@@ -463,6 +507,14 @@ const LISTEN = {
   m: 'A long hum, lips together. Not "muh".', d: 'Very short. A tiny voice is normal, but not a long "duh".',
   s: 'A long, steady hiss. Not "suh".', a: 'Short, as in ant. Not "ay" and not "ah".', t: 'A quick, whispered tap. No voice, so not "tuh".',
   p: 'A small, whispered puff. No voice, so not "puh". Check this one most carefully.', i: 'Short, as in igloo. Not "eye".', n: 'A long "nnn". Not "nuh".',
+  g: 'Very short, as in goat. A tiny voice is normal, but not a long "guh".', o: 'Short, as in octopus. Not "oh".', c: 'A quick, whispered click. No voice, so not "cuh".',
+  k: 'The same sound as c.', u: 'Short, as in umbrella. Not "you".', b: 'Very short. A tiny voice is normal, but not a long "buh".',
+  f: 'A long, soft blow. No voice, so not "fuh".', e: 'Short, as in egg. Not "ee".', l: 'A long "lll", tongue up. Not "luh".',
+  h: 'Just a breath out. No voice, so not "huh".', r: 'A long "rrr". Not "ruh".', j: 'Short, as in jam. Not a long "juh".',
+  v: 'A long buzz on the lip. Not "vuh".', y: 'Very quick, as in yoyo. Hard to say with no "uh" at all.', w: 'Very quick, lips round, as in web.',
+  z: 'A long buzz, like a bee. Not "zuh".', x: 'The end of fox: a quick "ks". Not "ex".', sh: 'A long "shhh". No voice.',
+  th: 'A soft blow with the tongue out, as in thumb. It should not sound like f.', ch: 'Short, like a sneeze, as in chick. No voice, so not "chuh".',
+  qu: 'A quick "kw", as in queen.', ng: 'The end of ring, humming through the nose. No hard g.', nk: 'The end of sink: "ng" then a quick k.',
 };
 function status(l) {
   const r = S.seen[l];
@@ -475,13 +527,13 @@ function adults() {
   show(`<div class="head"><h1>For grown-ups</h1><button class="btn main back">Back to the garden</button></div>
     <h2>How she is doing</h2>
     <p>${S.visit ? `${S.plan ? S.visit - 1 : S.visit} finished visit${(S.plan ? S.visit - 1 : S.visit) === 1 ? '' : 's'}, ${S.stars} stars earned, ${words} different sticker${words === 1 ? '' : 's'}.` : 'No visits yet.'} "Knows it" means right first time on two later visits, or one after passing the first check.</p>
-    <table><tbody>${LETTERS.map((l) => `<tr><th scope="row"><b>${l}</b></th><td>${status(l)}</td></tr>`).join('')}</tbody></table>
+    <ul class="doing">${LETTERS.map((l) => `<li><b>${l}</b> <span>${status(l)}</span></li>`).join('')}</ul>
     <h2>Check the letter sounds</h2>
     <p>These voices are computer-made, so please listen to all of them before she plays. The gold button is the one the game uses. Tap a take to hear it and choose it${canRecord() ? ', or record your own voice' : ''}.</p>
     ${LETTERS.map((l) => `<div class="voice" data-l="${l}"><b>${l}</b><div>${Array.from({ length: TAKES }, (_, i) => `<button class="btn take" data-n="${i + 1}">Take ${i + 1}</button>`).join('')}<button class="btn take mine" data-n="0" ${own.has(l) ? '' : 'hidden'}>My voice</button>${canRecord() ? '<button class="btn rec">Record mine</button>' : ''}</div><small>${LISTEN[l]}</small></div>`).join('')}
     <p class="note" role="status">${canRecord() ? '' : 'Recording your own voice needs the microphone, which is not available where this copy is running.'}</p>
     <h2>Start again</h2>
-    <p>Run the listening check again to find out what she knows now. She keeps her stars, stickers and clothes.</p>
+    <p>Run the listening check again on the first eight sounds. She keeps what she knows of the later ones, and her stars, stickers and clothes.</p>
     <p><button class="btn recheck">Check her sounds again</button></p>
     <p>Wipe everything on this device, including stars and stickers. This cannot be undone.</p>
     <p><button class="btn wipe">Wipe everything</button></p>`, 'adults');
@@ -490,7 +542,7 @@ function adults() {
   $('.back').onclick = () => garden();
   $$('.take').forEach((b) => b.onclick = () => { A.unlock(); const l = b.closest('.voice').dataset.l; S.takes[l] = +b.dataset.n; save(); paint(); say(sound(l)); });
   $$('.rec').forEach((b) => b.onclick = () => recordOwn(b, paint));
-  $('.recheck').onclick = (ev) => { S.checked = false; S.seen = {}; S.plan = null; S.step = 0; save(); ev.target.textContent = 'Done. The next visit starts with the check'; ev.target.disabled = true; };
+  $('.recheck').onclick = (ev) => { S.checked = false; for (const l of FIRST_CHECK) delete S.seen[l]; S.plan = null; S.step = 0; save(); ev.target.textContent = 'Done. The next visit starts with the check'; ev.target.disabled = true; };
   $('.wipe').onclick = (ev) => {
     if (!ev.target.dataset.sure) { ev.target.dataset.sure = 1; ev.target.textContent = 'Tap again to wipe everything'; return; }
     Object.assign(S, V.newState(), { takes: S.takes });
