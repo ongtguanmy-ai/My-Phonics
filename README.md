@@ -23,6 +23,7 @@ There is nothing to install.
 - `npm test` checks the lesson planning
 - `npm run build` updates the offline file list. Run it after any change
 - `python3 tools/cut.py` cuts the voice recordings in `raw/` into `audio/` (needs ffmpeg and numpy)
+- `python3 tools/pictures.py FOLDER` cuts the painted characters off their green background into `pictures/` (needs numpy and Pillow). The paintings were made with Gemini
 - `node tools/icons.cjs` redraws the home-screen icons (needs Playwright)
 
 To add a sound: add it to `js/words.js`, its strokes and pictures to `js/art.js`, a listening tip to `js/app.js`, and its recordings to `tools/cut.py`. The tests say if a clip is missing.

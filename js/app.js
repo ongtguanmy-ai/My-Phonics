@@ -2,7 +2,7 @@
 import * as A from './audio.js';
 import * as V from './visit.js';
 import { LETTERS, STARTS, TAKES, STICKERS, SHOP } from './words.js';
-import { picture, wearable, pip, nat, tip, star, icon, sledge, backdrop, framing, bed, flower, STROKES } from './art.js';
+import { picture, wearable, pip, nat, tip, star, icon, sledge, backdrop, bed, flower, STROKES } from './art.js';
 import { recordings, saveRecording, record, canRecord } from './record.js';
 
 const app = document.querySelector('#app');
@@ -38,9 +38,11 @@ const own = new Set();
 const sound = (l) => `sound/${l}${S.takes[l] === 0 ? (own.has(l) ? 'own' : 1) : S.takes[l] ?? 1}`;
 const praise = () => tell(['yes', 'thatsit', 'goodlistening'][Math.floor(Math.random() * 3)]);
 
-(function mouths() {
-  const v = A.level();
-  document.documentElement.style.setProperty('--say', v < .04 ? 0 : Math.min(1.15, .35 + v));
+// Mouths open with the voice, and stay as they are for a moment so they never flicker.
+let mouth = 0, since = 0;
+(function mouths(now = 0) {
+  const open = +(A.level() > .16);
+  if (open !== mouth && now - since > 90) { mouth = open; since = now; document.documentElement.style.setProperty('--talk', open); }
   requestAnimationFrame(mouths);
 })();
 
@@ -526,7 +528,6 @@ async function recordOwn(b, paint) {
 }
 
 // ---- start ----
-addEventListener('resize', () => $('.backdrop')?.setAttribute('preserveAspectRatio', framing()));
 document.addEventListener('contextmenu', (ev) => ev.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
 recordings().then(async (all) => {
@@ -536,4 +537,6 @@ recordings().then(async (all) => {
 const ownBlobs = new Map();
 addEventListener('pointerdown', () => { A.unlock(); for (const [l, blob] of ownBlobs) A.replace(`sound/${l}own`, blob).catch(() => own.delete(l)); ownBlobs.clear(); }, { once: true, capture: true });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* still plays online */ });
+// Fetched early so nobody pops in late.
+['pip-talk', 'nat', 'nat-talk', 'tip', 'tip-talk'].forEach((x) => { new Image().src = `pictures/${x}.webp`; });
 garden();

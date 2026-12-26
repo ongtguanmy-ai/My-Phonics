@@ -1,6 +1,6 @@
-// All the pictures, drawn in code so they stay sharp and work offline.
-const INK = '#14323A', SNOW = '#FBFDFC', SHADE = '#CFE0E1', BERRY = '#C92F54', GOLD = '#F6B32E', GRASS = '#6DAA3B', LEAF = '#3F7A34', BARK = '#7B4B32', TAN = '#C98F5F', PEACH = '#F3B7A0', STEEL = '#A9BCC4', TEAL = '#1D6F78';
-const line = (w = 5) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+// The characters and garden are paintings in pictures/. Everything else is drawn here.
+const INK = '#4A3126', SNOW = '#FBFDFC', SHADE = '#D3D3E8', BERRY = '#C92F54', GOLD = '#F6B32E', GRASS = '#6DAA3B', LEAF = '#3F7A34', BARK = '#7B4B32', TAN = '#C98F5F', PEACH = '#F3B7A0', STEEL = '#A9BCC4', TEAL = '#1D6F78';
+const line = (w = 4.5) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const p = (d, fill = 'none', extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
 const c = (x, y, r, fill = 'none', extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
 const e = (x, y, rx, ry, fill = 'none', extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
@@ -65,56 +65,27 @@ export const wearable = (id) => {
   return `<svg class="pic" viewBox="${box}" aria-hidden="true"><g ${line()}>${id === 'boots' ? WEAR.boots : WEAR[id]}</g></svg>`;
 };
 
-// Pip the unicorn: small, stocky and shaggy, like a Shetland pony in winter.
-export const pip = (wear = []) => `<svg class="who pip" viewBox="20 0 260 312" aria-hidden="true"><g ${line(6)}>
-  <g class="tail">${p('M66 190q-34-8-40 34-3 30 12 44 2-16 12-24-2 20 8 26 2-40 26-52z', BERRY)}</g>
-  ${[[78, 0], [186, 0]].map(([x]) => p(`M${x - 15} 220h30v58h-30z`, SHADE)).join('')}
-  ${p('M58 212q-4-46 46-46h74q34 6 30 48-4 40-74 40T58 212z', SNOW)}
-  ${[[112], [154]].map(([x]) => p(`M${x - 16} 226h32v56h-32z`, SNOW)).join('')}
-  ${[[78, 276], [112, 280], [154, 280], [186, 276]].map(([x, y]) => p(`M${x - 17} ${y}q-6-14 4-20h26q10 6 4 20z`, SNOW) + p(`M${x - 17} ${y}h34l4 18h-42z`, GOLD)).join('')}
-  ${wear.includes('boots') ? WEAR.boots : ''}
-  ${wear.includes('blanket') ? WEAR.blanket : ''}
-  ${p('M148 196q-10-50 10-80l56 40q0 30-20 44z', SNOW, bare)}${p('M215 148q0 28-7 56')}
-  <g class="head">
-  ${p('M158 86l-8-40 32 18z', SNOW)}${p('M161 74l-3-16 13 9z', PEACH, bare)}
-  ${p('M150 116q-4-54 46-56 40 0 48 42l14 24q12 30-18 38-24 6-44-6-42 4-46-42z', SNOW)}
-  ${p('M226 116q30-2 34 22 0 24-28 27-22 0-24-22 0-24 18-27z', PEACH)}
-  ${p('M206 62l22-54 12 58q-18-10-34-4z', GOLD)}${p('M214 46l21 4M220 29l12 3', 'none', 'stroke-width="4"')}
-  ${c(228, 132, 2.5, INK)}${c(247, 131, 2.5, INK)}
-  <ellipse class="mouth" cx="236" cy="149" rx="9" ry="7" fill="#7C1F36"/>${p('M222 147q14 8 28-2', 'none', 'class="lips"')}
-  <g class="eyes">${eye(196, 112, 9)}${eye(237, 104, 8)}</g>
-  ${c(188, 134, 8, '#F7CDBD', bare)}
-  ${p('M206 58q-52-12-58 30-20 14-14 42-14 16-4 40 14-2 20-14 4 16 18 20-4-22 6-34-4-20 8-32 16-2 22-20 6 12 22 12-8-14-2-24 8 10 22 8-18-22-40-28z', BERRY)}
-  ${p('M160 92q-14 18-8 40M150 140q-6 10-4 18M184 72q-6 8-6 16', 'none', `stroke="#8F1C3A" stroke-width="4"`)}
-  ${wear.includes('hat') ? WEAR.hat + p('M212 46l16-38 9 40', GOLD) : ''}${wear.includes('crown') ? WEAR.crown : ''}
-  </g>${wear.includes('scarf') ? WEAR.scarf : ''}</g></svg>`;
-
-// Nat the bunny.
-export const nat = () => `<svg class="who nat" viewBox="20 0 220 270" aria-hidden="true"><g ${line(6)}>
-  <g class="ears">${p('M92 100Q58 44 74 14q14-14 26 6 14 34 16 74z', TAN)}${p('M96 88Q74 48 82 26q8-4 14 12 8 24 10 48z', PEACH, bare)}
-  ${p('M146 94q4-52 34-78 20-6 18 18-8 40-28 68z', TAN)}${p('M156 90q6-36 26-58 8 0 4 14-8 26-20 46z', PEACH, bare)}</g>
-  ${p('M66 262q-22-88 64-92 88 4 64 92z', TAN)}${p('M96 262q-12-60 34-62 48 2 34 62z', '#EBCFAF')}
-  ${e(78, 254, 28, 13, TAN)}${e(182, 254, 28, 13, TAN)}
-  ${p('M62 142q0-58 68-58t68 58q-4 50-68 50T62 142z', TAN)}
-  ${e(130, 162, 33, 24, '#EBCFAF', bare)}
-  <g class="eyes">${eye(98, 128, 9)}${eye(162, 128, 9)}</g>
-  <g class="mouth"><path d="M112 160q18-6 36 0 2 26-18 26t-18-26z" fill="#7C1F36"/><path d="M123 160h14v9h-14z" fill="${SNOW}" stroke-width="3"/></g>
-  <g class="lips">${p('M130 156q-8 12-20 6M130 156q8 12 20 6')}${p('M124 160h12v10h-12z', SNOW, 'stroke-width="4"')}</g>
-  ${p('M121 146h18l-9 9z', BERRY)}
-  ${p('M88 158l-34-4M88 166l-32 8M172 158l34-4M172 166l32 8', 'none', 'stroke-width="3"')}</g></svg>`;
-
-// Tip, the snow rescue puppy.
-export const tip = () => `<svg class="who tip" viewBox="10 10 240 260" aria-hidden="true"><g ${line(6)}>
-  <g class="tail">${p('M196 236q46-4 40-52-24 2-46 30z', INK)}${p('M236 184q-12 2-24 12 14 4 22 12 4-10 2-24z', SNOW)}</g>
-  ${p('M72 264q-16-88 58-92 78 4 62 92z', SNOW)}${p('M72 264q-14-76 34-90 6 50-6 90z', INK)}
-  ${p('M82 196q48 26 98 0l4 26q-54 24-106 0z', '#E77A2F')}${c(131, 218, 15, GOLD)}${p('M131 209v18M122 218h18', 'none', 'stroke-width="4"')}
-  ${p('M96 238q-4 26 0 28h26q4-22-2-30M142 236q-6 20-2 30h26q6-12 0-28', SNOW)}
-  ${p('M58 116q-2-66 72-66t72 66q-6 66-72 66t-72-66z', SNOW)}
-  ${p('M58 116q-2-66 62-66 4 40-14 62-6 34-30 44-16-14-18-40zM202 116q2-66-62-66-4 40 14 62 6 34 30 44 16-14 18-40z', INK)}
-  ${p('M70 74Q34 70 28 34q34-20 66 20zM190 74q36-4 42-40-34-20-66 20z', INK)}
-  <g class="eyes">${c(96, 112, 14, SNOW, bare)}${c(164, 112, 14, SNOW, bare)}${eye(98, 113, 9)}${eye(162, 113, 9)}</g>
-  <path class="mouth" d="M108 146q22 10 44 0 0 30-22 30t-22-30z" fill="#7C1F36"/>
-  ${p('M108 146q12 10 22 0 10 10 22 0', 'none', 'class="lips"')}${e(130, 134, 13, 10, INK)}</g></svg>`;
+// A painted character. The talking mouth is laid over the first picture and shown while the voice is on.
+// lids: where to draw closed eyes for a blink, as [x, y, size, fur colour].
+const painted = (name, wide, [x, y, w, h], lids, clothes = '', lash = INK) => `<svg class="who ${name}" viewBox="0 0 ${wide} 1000" aria-hidden="true">
+  <ellipse cx="${wide * .5}" cy="955" rx="${wide * .47}" ry="42" fill="#6F6A9C" opacity=".28"/><g class="body">
+  <image href="pictures/${name}.webp" width="${wide}" height="1000"/><image class="mouth" href="pictures/${name}-talk.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>
+  <g class="lids">${lids.map(([a, b, r, fur]) => e(a, b, r * .95, r, fur) + p(`M${a - r} ${b + r * .3}q${r} ${r * .8} ${r * 2} 0`, 'none', `stroke="${lash}" stroke-width="7" stroke-linecap="round"`)).join('')}</g>${clothes}</g></svg>`;
+const HORN = 'M738 0L753 6 754 24 722 160 712 158 668 121z';
+const boot = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${p('M-58-124h112v88h8q20 10 20 40H-58z', BERRY) + p('M-58-102h112', 'none', `stroke="${SNOW}" stroke-width="14"`)}</g>`;
+// Where each thing sits on the painted Pip.
+const ON_PIP = {
+  boots: () => `<g ${line(8)}>${boot(351, 922, .84)}${boot(201, 944, .95)}${boot(634, 970, .98)}${boot(484, 994)}</g>`,
+  blanket: () => `<g transform="translate(-12 -122) scale(2.65)" ${line(3)}>${WEAR.blanket}</g>`,
+  scarf: () => `<g transform="translate(60 42) scale(3.02 2.95)" ${line(2.8)}>${WEAR.scarf}</g>`,
+  hat: () => `<g transform="translate(78 -94) rotate(4 640 90) scale(2.85)" ${line(3)}>${WEAR.hat}</g>`,
+  crown: () => `<g transform="translate(-10 -92) scale(3.3)" ${line(2.6)}>${WEAR.crown}</g>`,
+};
+export const pip = (wear = []) => painted('pip', 874, [603, 342.6, 220.2, 207.3], [[609, 262, 31, '#EFE6DA'], [780, 260, 23, '#EFE6DA']],
+  ['boots', 'blanket', 'scarf', 'hat', 'crown'].filter((id) => wear.includes(id)).map((id) => ON_PIP[id]()).join('')
+  + (wear.includes('hat') || wear.includes('crown') ? `<clipPath id="horn"><path d="${HORN}"/></clipPath><image href="pictures/pip.webp" width="874" height="1000" clip-path="url(#horn)"/>` : ''));
+export const nat = () => painted('nat', 539, [280.2, 409, 190.7, 135.7], [[294, 359, 34, '#C0935F'], [429, 351, 21, '#C0935F']]);
+export const tip = () => painted('tip', 961, [132, 298.8, 257.6, 193.2], [[182, 207, 28, '#2B2523'], [345, 221, 30, '#2B2523']], '', '#A8968A');
 
 export const star = () => `<svg class="star" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="${GOLD}" ${line(3.5)}/></svg>`;
 export const icon = {
@@ -124,20 +95,9 @@ export const icon = {
   ear: `<svg viewBox="0 0 60 60" aria-hidden="true"><g ${line(5)}>${p('M8 24h10l14-12v36L18 36H8z', GOLD)}${p('M40 22q6 8 0 16M47 15q11 15 0 30')}</g></svg>`,
 };
 
-export const sledge = () => `<svg viewBox="0 -34 160 142" aria-hidden="true"><g ${line(6)}>${p('M14 96h118q18 0 18-22', 'none', 'stroke-width="9"')}${p('M38 94V74M112 94V74')}${p('M16 60h116v14H16z', BERRY)}</g><g transform="translate(18 -32) scale(.36)">${nat().replace(/<svg[^>]*>|<\/svg>/g, '')}</g></svg>`;
+export const sledge = () => `<svg viewBox="0 -44 160 152" aria-hidden="true"><g ${line(6)}>${p('M14 96h118q18 0 18-22', 'none', 'stroke-width="9"')}${p('M38 94V74M112 94V74')}${p('M16 60h116v14H16z', BERRY)}</g><g transform="translate(44 -42) scale(.107)">${nat().replace(/<svg[^>]*>|<\/svg>|<ellipse[^>]*opacity[^>]*>/g, '')}</g></svg>`;
 
-const rowan = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${p('M0 0q-4-60 0-120M0-60q-26-14-34-44M0-76q26-10 36-46M-14-76q-20 0-30-12M14-88q18 2 30-6', 'none', `stroke="${INK}" stroke-width="9" stroke-linecap="round"`)}${[[-36, -108], [-46, -92], [0, -126], [38, -126], [46, -98], [-16, -96], [20, -106]].map(([a, b]) => `<g fill="${BERRY}">${c(a - 7, b, 7, BERRY)}${c(a + 7, b, 7, BERRY)}${c(a, b + 9, 7, BERRY)}</g>`).join('')}${p('M-44-112q8-12 18-4M30-134q10-10 20 0M-8-134q8-10 18 0', 'none', `stroke="${SNOW}" stroke-width="8" stroke-linecap="round"`)}</g>`;
-const flakes = Array.from({ length: 34 }, (_, i) => c((i * 379) % 1200, 75 + (i * 211) % 255, 3 + (i % 3) * 1.7, SNOW)).join('');
-// The far view. Everything important stays in the middle, so tall and wide screens can crop it.
-// Upright screens show the right-hand side, where the sun and trees are.
-export const framing = () => (innerHeight > innerWidth ? 'xMaxYMid slice' : 'xMidYMid slice');
-export const backdrop = () => `<svg class="backdrop" viewBox="0 0 1200 900" preserveAspectRatio="${framing()}" aria-hidden="true">
-  <rect width="1200" height="900" y="0" fill="${TEAL}"/><circle cx="905" cy="120" r="52" fill="#FFDC73"/>${flakes}
-  ${p('M0 330l130-120 90 74 150-160 170 180 120-92 150 124 140-110 250 180v300H0z', '#2F8790')}
-  ${p('M370 124l46 49-28 12-20-14-24 18-22-14zM130 210l38 32-34 14-36-18zM950 226l44 32-30 14-46-20z', SNOW)}
-  ${p('M0 380q200-70 420-10t420-20 360 10v540H0z', '#DDEBEB')}
-  ${rowan(140, 396, 1)}${rowan(1060, 390, 1.15)}${rowan(320, 372, .55)}${rowan(860, 366, .6)}
-  ${p('M0 450q300-80 620-20t580-10v480H0z', SNOW)}</svg>`;
+export const backdrop = () => '<div class="backdrop"></div>';
 
 // One letter's bed in the garden: a heap of snow, or grass with the letter growing in it.
 const heap = p('M14 96q-6-30 26-36 14-30 46-24 34-14 56 16 38 0 34 44z', SNOW, `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`) + p('M44 78q14-8 28 0M102 64q16-8 30 4', 'none', `stroke="${SHADE}" stroke-width="6" stroke-linecap="round"`);
