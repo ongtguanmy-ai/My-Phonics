@@ -4,8 +4,9 @@ import { LETTERS, STARTS, wordsFor, soundsIn, close, TOO_ALIKE, BLENDS, LONG_FRO
 const GAP = [0, 1, 3, 7, 15]; // visits to wait before a sound in box 1..5 comes back
 export const KNOWN = 3; // from this box on, a grown-up sees "knows it"
 export const STARS_PER_VISIT = 3;
+export const VISITS_A_DAY = 2; // then Pip gets sleepy, so new sounds do not pile up
 
-export const newState = () => ({ v: 1, visit: 0, checked: false, seen: {}, stars: 0, spent: 0, owned: [], wear: [], album: {}, takes: {}, plan: null, step: 0 });
+export const newState = () => ({ v: 1, visit: 0, checked: false, seen: {}, stars: 0, spent: 0, owned: [], wear: [], album: {}, takes: {}, plan: null, step: 0, day: '', today: 0, limit: VISITS_A_DAY });
 export const purse = (s) => s.stars - s.spent;
 
 const count = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
@@ -28,6 +29,7 @@ export function readState(text) {
   if (Array.isArray(s.owned)) clean.owned = SHOP.map((x) => x.id).filter((id) => s.owned.includes(id));
   if (Array.isArray(s.wear)) clean.wear = clean.owned.filter((id) => s.wear.includes(id));
   for (const w of STICKERS) if (count(s.album?.[w], 1, 1e5)) clean.album[w] = s.album[w];
+  if (typeof s.day === 'string' && count(s.today, 0, 1e4) && count(s.limit, VISITS_A_DAY, 1e4)) { clean.day = s.day; clean.today = s.today; clean.limit = s.limit; }
   if (Array.isArray(s.plan) && count(s.step, 0, s.plan.length - 1) && s.plan.every(goodStep)) { clean.plan = s.plan; clean.step = s.step; }
   return clean;
 }
@@ -158,7 +160,16 @@ export function mark(s, l, right) {
   r.last = s.visit;
 }
 
-export function finishVisit(s, sticker) {
+// The date where she is, so a new day starts at her midnight.
+export const dayOf = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+export const visitsOn = (s, day) => (s.day === day ? s.today : 0);
+// A visit already under way can always be finished.
+export const sleepy = (s, day) => !s.plan && s.day === day && s.today >= s.limit;
+export function oneMore(s, day) { if (sleepy(s, day)) s.limit = s.today + 1; }
+
+export function finishVisit(s, sticker, day = dayOf()) {
+  if (s.day !== day) { s.day = day; s.today = 0; s.limit = VISITS_A_DAY; }
+  s.today += 1;
   if (sticker) s.album[sticker] = (s.album[sticker] ?? 0) + 1;
   s.stars += STARS_PER_VISIT;
   s.plan = null;

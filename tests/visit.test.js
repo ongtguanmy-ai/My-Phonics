@@ -88,6 +88,17 @@ test('shop: buy, take off, too dear, one hat at a time', () => {
   assert.equal(V.tapItem(s, 'hat'), 'on'); assert.deepEqual(s.wear, ['hat']); assert.equal(V.tapItem(s, 'hat'), 'off');
   assert.equal(V.purse(s), 0);
 });
+test('Pip is sleepy after two visits, until tomorrow or one more is allowed', () => {
+  const s = V.newState(), go = (day) => { s.plan = [{ type: 'sticker', from: ['sun'] }]; V.finishVisit(s, 'sun', day); };
+  assert.ok(!V.sleepy(s, 'mon')); go('mon'); assert.ok(!V.sleepy(s, 'mon')); go('mon'); assert.ok(V.sleepy(s, 'mon'));
+  const back = V.readState(JSON.stringify(s)); assert.ok(V.sleepy(back, 'mon'));
+  V.oneMore(s, 'mon'); V.oneMore(s, 'mon'); assert.ok(!V.sleepy(s, 'mon')); go('mon'); assert.ok(V.sleepy(s, 'mon'));
+  s.plan = [{ type: 'sticker', from: ['sun'] }]; assert.ok(!V.sleepy(s, 'mon'), 'a visit under way can be finished'); s.plan = null;
+  assert.ok(!V.sleepy(s, 'tue')); go('tue'); assert.equal(s.today, 1); go('tue'); assert.ok(V.sleepy(s, 'tue'));
+  const old = JSON.parse(JSON.stringify(s)); delete old.day; delete old.today; delete old.limit;
+  const kept = V.readState(JSON.stringify(old)); assert.equal(kept.stars, s.stars); assert.ok(!V.sleepy(kept, 'tue'));
+  assert.equal(V.dayOf(new Date(2027, 0, 5, 23, 59)), '2027-1-5');
+});
 test('broken saves give a working game', () => {
   for (const t of ['', 'null', '{}', '{"v":1}', '{"v":1,"visit":2,"plan":[{"type":"pop"}],"step":0,"seen":{"s":{"box":9}}}'])
     assert.equal(V.readState(t).plan, null);
@@ -95,6 +106,7 @@ test('broken saves give a working game', () => {
 test('every clip the game can ask for exists', () => {
   const has = (f) => assert.ok(fs.existsSync(new URL(`../audio/${f}.mp3`, import.meta.url)), f);
   W.STICKERS.forEach((w) => has(`word/${w}`));
+  has('line/sleepy');
   for (const l of W.LETTERS) for (let n = 1; n <= W.TAKES; n++) has(`sound/${l}${n}`);
 });
 test('sh, th, ch, qu, ng and nk count as one sound', () => {

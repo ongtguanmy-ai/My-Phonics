@@ -19,6 +19,7 @@ LINES1 = 'welcome back check learn rub yousay feed catch ear rhyme'.split()
 LINES1_CUTS = [8.4, 12.5, 19.3, 22.2, 25.7, 28.3, 34.5, 38.4, 45.05]
 LINES3 = 'ends two build built'.split()
 LINES3_CUTS = [6.7, 12.6, 17.1]
+LINES4 = ['sleepy']
 LINES2 = 'push make yes thatsit goodlistening workedout again sticker bloom bye wear more lovely another thanks'.split()
 # Best take first. (recording, position in it). Picked by measuring how voiced each one is:
 # a pure s, t or p has no voice in it at all, so any "uh" on the end shows up.
@@ -109,7 +110,7 @@ by_gaps('words4', WORDS4, 'word')
 by_gaps('words5', WORDS5, 'word')
 by_gaps('words6', WORDS6, 'word')
 by_gaps('lines2', LINES2, 'line')
-for name, labels, cuts in (('lines1', LINES1, LINES1_CUTS), ('lines3', LINES3, LINES3_CUTS)):
+for name, labels, cuts in (('lines1', LINES1, LINES1_CUTS), ('lines3', LINES3, LINES3_CUTS), ('lines4', LINES4, [])):
     x = load(name)
     edges = [0] + [int(t * SR) for t in cuts] + [len(x)]
     for label, a, b in zip(labels, edges, edges[1:]):

@@ -11,6 +11,8 @@ It follows the Read Write Inc. Phonics order, so it matches school. It covers al
 3. Games: feed Nat things that start (or end) with the sound, catch the right snowball, work out Tip's slow talking, find the rhyme, push the sledge to blend a word, build a word she hears. Blending starts after m a s d t, and words with four sounds wait until she has met 20.
 4. She picks a sticker, gets three stars, and the garden blooms.
 
+After two visits in a day Pip falls asleep until tomorrow. Dressing up, stickers and the garden sounds still work, and the grown-ups page can allow one more visit.
+
 Missed sounds come back next visit. Known ones come back after longer and longer gaps. Nothing is ever taken away.
 
 **Grown-ups:** hold the button at the top right to see which sounds she knows, choose between voice takes, or record your own. Progress stays on the device.

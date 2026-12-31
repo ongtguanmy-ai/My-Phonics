@@ -40,6 +40,13 @@ svg { display: block; overflow: visible; }
 .new svg { animation: bloom 1.1s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 @keyframes bloom { from { transform: scale(.2) translateY(40%); } }
 
+/* Bedtime */
+.garden { transition: background-color 1.4s; }
+.garden.asleep { background-color: #2B2A5C80; }
+.asleep .who .lids { opacity: 1; animation: none; }
+.asleep .who .body { animation-duration: 5.5s; }
+.asleep .go { background: var(--dent); } .asleep .go svg { margin-left: 0; }
+
 /* Games */
 .game { grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
 .bar { display: flex; align-items: center; gap: 14px; }

@@ -78,7 +78,14 @@ const glad = () => $$('.who').forEach((w) => { w.classList.remove('glad'); void 
 // ---- the garden ----
 // The beds are in patches of eight. It opens at the patch where the next sound is waiting.
 const PATCHES = Math.ceil(LETTERS.length / PATCH);
-function garden(fresh = [], at = null) {
+const sleepy = () => V.sleepy(S, V.dayOf());
+// After her visits for the day the sky dims, Pip shuts her eyes and play turns into a moon.
+function doze() {
+  $('.garden').classList.add('asleep');
+  $('.go').innerHTML = icon.moon;
+  $('.go').setAttribute('aria-label', 'Pip is asleep until tomorrow');
+}
+function garden(fresh = [], at = null, awake = false) {
   const next = LETTERS.findIndex((l) => !S.seen[l]);
   const patch = at ?? Math.floor((fresh.length ? LETTERS.indexOf(fresh[0]) : next < 0 ? LETTERS.length - 1 : next) / PATCH);
   const beds = LETTERS.slice(patch * PATCH, (patch + 1) * PATCH);
@@ -89,8 +96,10 @@ function garden(fresh = [], at = null) {
     <div class="foot"><div class="side">${button('round tally album-b', `Sticker book, ${Object.keys(S.album).length} stickers`, `${icon.book}<b>${Object.keys(S.album).length}</b>`)}</div>
     <div class="mid">${button('round step', 'The patch before', icon.left, patch ? 'data-to="-1"' : 'disabled')}${button('go', 'Play', icon.play)}${button('round step', 'The next patch', icon.right, patch < PATCHES - 1 ? 'data-to="1"' : 'disabled')}</div>
     <div class="side">${button('round tally dress-b', `Dress Pip, ${V.purse(S)} stars`, `${wearable('scarf')}<b>${V.purse(S)}</b>`)}</div></div>`, 'garden');
-  $('.go').onclick = () => { A.unlock(); A.tick(); play(); };
-  $('.hello').onclick = () => { A.unlock(); A.tick(); glad(); say(word('pip')); };
+  if (sleepy() && !awake) doze();
+  // Asked again at each tap: the game may have been left open overnight.
+  $('.go').onclick = () => { A.unlock(); A.tick(); if (sleepy()) { doze(); say(tell('sleepy')); } else play(); };
+  $('.hello').onclick = () => { A.unlock(); A.tick(); if (sleepy()) { doze(); say(tell('sleepy')); } else { glad(); say(word('pip')); } };
   $('.album-b').onclick = () => { A.unlock(); A.tick(); album(); };
   $('.dress-b').onclick = () => { A.unlock(); A.tick(); wardrobe(); };
   $$('.beds button').forEach((b) => b.onclick = () => {
@@ -118,7 +127,7 @@ async function play() {
   const first = S.visit === 0;
   V.startVisit(S);
   save();
-  A.preload([...LETTERS.map(sound), ...['yes', 'thatsit', 'goodlistening', 'again', 'learn', 'two', 'rub', 'yousay'].map(tell)]);
+  A.preload([...LETTERS.map(sound), ...['yes', 'thatsit', 'goodlistening', 'again', 'learn', 'two', 'rub', 'yousay', 'sleepy'].map(tell)]);
   for (const w of new Set(JSON.stringify(S.plan).match(/\w+/g))) if (STICKERS.includes(w)) {
     const file = picture(w).match(/href="([^"]+)"/)?.[1]; // numbers have none
     if (file) new Image().src = file;
@@ -389,11 +398,13 @@ async function finish(sticker) {
   const fresh = S.plan.filter((t) => t.type === 'meet').map((t) => t.id);
   V.finishVisit(S, sticker);
   save();
-  const n = garden(fresh);
+  const n = garden(fresh, null, true);
   app.firstElementChild.nextElementSibling.insertAdjacentHTML('beforeend', `<div class="prize">${star().repeat(V.STARS_PER_VISIT)}</div>`);
   A.fanfare(); glad();
-  await say(900, ...fresh.length ? [tell('bloom'), 200, ...fresh.flatMap((l) => [sound(l), 350])] : [tell('goodlistening'), 200], tell('bye'));
-  if (n === screenNo) $('.prize')?.remove();
+  await say(900, ...fresh.length ? [tell('bloom'), 200, ...fresh.flatMap((l) => [sound(l), 350])] : [tell('goodlistening'), 200], ...sleepy() ? [() => { $('.prize')?.remove(); doze(); }, 300, tell('sleepy')] : [tell('bye')]);
+  if (n !== screenNo) return;
+  $('.prize')?.remove();
+  if (sleepy()) doze(); // she tapped something and cut the goodnight short
 }
 
 // Follows her finger along each stroke, in the order and direction a teacher shows.
@@ -529,6 +540,9 @@ function status(l) {
 function adults() {
   const words = Object.keys(S.album).length;
   show(`<div class="head"><h1>For grown-ups</h1><button class="btn main back">Back to the garden</button></div>
+    <h2>Visits today</h2>
+    <p>${V.visitsOn(S, V.dayOf())} finished today. After ${V.VISITS_A_DAY} in a day Pip falls asleep until tomorrow, which keeps new sounds to a few at a time. Dressing up, stickers and tapping the garden still work.</p>
+    <p><button class="btn more" ${sleepy() ? '' : 'disabled'}>${sleepy() ? 'Allow one more visit today' : 'Pip is awake, so she can play now'}</button></p>
     <h2>How she is doing</h2>
     <p>${S.visit ? `${S.plan ? S.visit - 1 : S.visit} finished visit${(S.plan ? S.visit - 1 : S.visit) === 1 ? '' : 's'}, ${S.stars} stars earned, ${words} different sticker${words === 1 ? '' : 's'}.` : 'No visits yet.'} "Knows it" means right first time on two later visits, or one after passing the first check.</p>
     <ul class="doing">${LETTERS.map((l) => `<li><b>${l}</b> <span>${status(l)}</span></li>`).join('')}</ul>
@@ -546,6 +560,7 @@ function adults() {
   $('.back').onclick = () => garden();
   $$('.take').forEach((b) => b.onclick = () => { A.unlock(); const l = b.closest('.voice').dataset.l; S.takes[l] = +b.dataset.n; save(); paint(); say(sound(l)); });
   $$('.rec').forEach((b) => b.onclick = () => recordOwn(b, paint));
+  $('.more').onclick = (ev) => { V.oneMore(S, V.dayOf()); save(); ev.target.textContent = 'Done. She can play one more visit'; ev.target.disabled = true; };
   $('.recheck').onclick = (ev) => { S.checked = false; for (const l of FIRST_CHECK) delete S.seen[l]; S.plan = null; S.step = 0; save(); ev.target.textContent = 'Done. The next visit starts with the check'; ev.target.disabled = true; };
   $('.wipe').onclick = (ev) => {
     if (!ev.target.dataset.sure) { ev.target.dataset.sure = 1; ev.target.textContent = 'Tap again to wipe everything'; return; }
@@ -585,7 +600,7 @@ async function recordOwn(b, paint) {
 
 // ---- start ----
 document.addEventListener('contextmenu', (ev) => ev.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); else if ($('.asleep') && !sleepy()) garden(); });
 recordings().then(async (all) => {
   for (const [l, blob] of all) { own.add(l); ownBlobs.set(l, blob); }
 });

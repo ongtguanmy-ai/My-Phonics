@@ -41,6 +41,7 @@ export const tip = () => painted('tip', 961, [132, 298.8, 257.6, 193.2], [[182, 
 export const star = () => `<svg class="star" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="${GOLD}" ${line(3.5)}/></svg>`;
 export const icon = {
   play: `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M20 12l28 18-28 18z" fill="${INK}" ${line(6)}/></svg>`,
+  moon: `<svg viewBox="0 0 60 60" aria-hidden="true">${p('M37 9a22 22 0 1 0 14 33A18 18 0 0 1 37 9z', GOLD, line(5))}</svg>`,
   home: `<svg viewBox="0 0 60 60" aria-hidden="true"><g ${line(5)}>${p('M14 30v20h32V30', SNOW)}${p('M8 32L30 12l22 20', BERRY)}${p('M26 50V38h8v12', TEAL)}</g></svg>`,
   book: `<svg viewBox="0 0 60 60" aria-hidden="true"><g ${line(4)}>${p('M10 10h34q6 0 6 6v34H16q-6 0-6-6z', TEAL)}${p('M10 44q0-6 6-6h34', SNOW)}</g><g transform="translate(31 24) scale(.9)">${flower(0, 0, 7, GOLD)}</g></svg>`,
   left: `<svg viewBox="0 0 60 60" aria-hidden="true">${p('M36 14L18 30l18 16', 'none', line(9))}</svg>`,
