@@ -29,7 +29,7 @@ export const wearable = (id) => `<svg class="pic" viewBox="0 0 120 120" aria-hid
 
 // A painted character. The talking mouth is laid over the first picture and shown while the voice is on.
 // lids: where to draw closed eyes for a blink, as [x, y, size, fur colour].
-const painted = (name, wide, [x, y, w, h], lids, clothes = '', lash = INK) => `<svg class="who ${name}" viewBox="0 0 ${wide} 1000" aria-hidden="true">
+const painted = (name, wide, [x, y, w, h], lids, clothes = '', lash = INK) => `<svg class="who ${name}" viewBox="0 0 ${wide} 1000" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <ellipse cx="${wide * .5}" cy="955" rx="${wide * .47}" ry="42" fill="#6F6A9C" opacity=".28"/><g class="body">
   <image href="pictures/${name}.webp" width="${wide}" height="1000"/><image class="mouth" href="pictures/${name}-talk.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>
   <g class="lids">${lids.map(([a, b, r, fur]) => e(a, b, r * .95, r, fur) + p(`M${a - r} ${b + r * .3}q${r} ${r * .8} ${r * 2} 0`, 'none', `stroke="${lash}" stroke-width="7" stroke-linecap="round"`)).join('')}</g>${clothes}</g></svg>`;
